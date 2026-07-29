@@ -28,19 +28,9 @@ phishing-email-detection/
 └── README.md
 ```
 
-## ▶️ How to Run
+## ▶️ To Run
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/your-username/phishing-email-detection.git
-   ```
-
-2. Open the project folder.
-
-3. Open `index.html` in your web browser.
-
-No installation or additional setup is required.
+1. https://piyushbaruadebug.github.io/phising-emails/
 
 ## 🧠 How It Works
 
