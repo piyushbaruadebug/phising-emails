@@ -1,105 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phishing Email Detection Model</title>
-    <link rel="stylesheet" href="index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAILSCAN — Phishing Signal Console</title>
+  <link rel="stylesheet" href="index.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Phishing Email Detection Model</h1>
-            <p class="subtitle">Advanced machine learning model to detect phishing emails based on content analysis and suspicious features</p>
-        </header>
-
-        <main>
-            <div class="dashboard">
-                <div class="card">
-                    <h2 class="card-title">📧 Analyze Email</h2>
-                    <div class="input-group">
-                        <label for="emailContent">Email Content:</label>
-                        <textarea id="emailContent" placeholder="Paste email content here..."></textarea>
-                    </div>
-                    <button id="analyzeBtn" class="btn">Analyze Email</button>
-
-                    <div id="resultContainer" class="result-container">
-                        <div id="resultText" class="phishing-result">PHISHING DETECTED</div>
-                        <div>Confidence Level:</div>
-                        <div class="confidence-meter">
-                            <div class="confidence-level" id="confidenceMeter"></div>
-                        </div>
-                        <div id="confidenceValue">85%</div>
-
-                        <h3 style="margin-top: 20px;">Suspicious Features Detected:</h3>
-                        <ul class="features-list" id="featuresList">
-                            <li>Urgent language: "Act now!" <span class="feature-highlight">HIGH</span></li>
-                            <li>Generic greeting: "Dear Customer" <span class="feature-highlight">MEDIUM</span></li>
-                            <li>Suspicious link: bank-security-update.com <span class="feature-highlight">HIGH</span></li>
-                            <li>Threatening language: "Account will be closed" <span class="feature-highlight">HIGH</span></li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h2 class="card-title">📊 Detection Statistics</h2>
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div>Detected Phishing</div>
-                            <div class="stat-value phishing-stat" id="phishingCount">1,248</div>
-                        </div>
-                        <div class="stat-card">
-                            <div>Safely Blocked</div>
-                            <div class="stat-value safe-stat" id="safeCount">12,573</div>
-                        </div>
-                        <div class="stat-card">
-                            <div>Model Accuracy</div>
-                            <div class="stat-value accuracy-stat" id="accuracyRate">96.7%</div>
-                        </div>
-                        <div class="stat-card">
-                            <div>Analyzed Today</div>
-                            <div class="stat-value analyzed-stat" id="todayCount">847</div>
-                        </div>
-                    </div>
-                    <h3 style="margin: 20px 0 10px;">Sample Emails</h3>
-                    <div class="email-samples">
-                        <div class="sample-card" data-email="Dear Customer, your account has been suspended due to unusual activity. Click here to verify immediately: http://bank-security-update.com/verify">
-                            <div class="sample-title">Sample Phishing Email</div>
-                            <div class="sample-preview">Dear Customer, your account has been suspended due to unusual activity. Click here to verify immediately...</div>
-                        </div>
-                        <div class="sample-card" data-email="Hi John, just wanted to confirm our meeting tomorrow at 2 PM. Looking forward to discussing the project details. Best regards, Sarah">
-                            <div class="sample-title">Safe Email Example</div>
-                            <div class="sample-preview">Hi John, just wanted to confirm our meeting tomorrow at 2 PM. Looking forward to discussing...</div>
-                        </div>
-                        <div class="sample-card" data-email="URGENT: Your PayPal account will be closed within 24 hours! Verify now at paypal-secure-login.org or lose access permanently!">
-                            <div class="sample-title">Another Phishing Attempt</div>
-                            <div class="sample-preview">URGENT: Your PayPal account will be closed within 24 hours! Verify now at paypal-secure-login.org or...</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <h2 class="card-title">🧠 How Our Model Works</h2>
-                <div class="model-info">
-                    <div class="info-title">Detection Algorithm</div>
-                    <div class="info-content">
-                        Our phishing detection model uses advanced natural language processing (NLP) and machine learning techniques to analyze email content. It examines multiple features including:
-                        <br><br>
-                        • Suspicious keywords and phrases<br>
-                        • Sender reputation and domain analysis<br>
-                        • URL structure and destination verification<br>
-                        • Formatting inconsistencies<br>
-                        • Urgency and emotional manipulation tactics<br>
-                        • Grammar and spelling errors<br>
-                        <br>
-                        The model has been trained on over 100,000 real phishing and legitimate emails to achieve high accuracy rates.
-                    </div>
-                </div>
-            </div>
-        </main>
+  <div class="frame">
+    <div class="titlebar">
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot live" id="liveDot"></div>
+      </div>
+      <div class="path">mailscan<b></b></div>
+      
     </div>
 
-    <script src="index.js"></script>
+    <div class="masthead">
+      
+      <h1>Paste a message. Watch the signals fire.</h1>
+      <p class="sub">This scans the sender, subject, and body against a bank of known
+      phishing tells — lookalike domains, urgency language, credential requests,
+      suspicious links — and shows you exactly which ones tripped.</p>
+    </div>
+
+    <div class="console">
+      <div class="intake">
+        <div class="section-label">Message intake</div>
+
+        <label class="field">
+          <span>Sender address</span>
+          <input type="text" id="senderInput" placeholder="support@paypa1-secure.com">
+        </label>
+
+        <label class="field">
+          <span>Subject line</span>
+          <input type="text" id="subjectInput" placeholder="Urgent: Verify your account now">
+        </label>
+
+        <label class="field">
+          <span>Body</span>
+          <textarea id="bodyInput" placeholder="Paste the full email body here..."></textarea>
+        </label>
+
+        <div class="presets">
+          <div class="chip" data-preset="phish">Load phishing example</div>
+          <div class="chip" data-preset="legit">Load legitimate example</div>
+          <div class="chip" data-preset="clear">Clear</div>
+        </div>
+
+        <button class="scan-btn" id="scanBtn">Scan message</button>
+      </div>
+
+      <div class="analysis">
+        <div class="section-label">Analysis</div>
+        <div id="verdictArea"></div>
+        <div id="ledgerArea"></div>
+      </div>
+    </div>
+
+    <footer>
+      heuristic engine v0.1 — rule-weighted scoring, runs entirely client-side.<br>
+      Educational triage tool, not a substitute for enterprise email security (SPF/DKIM/DMARC, sandboxed link detonation, etc).
+    </footer>
+  </div>
+
+  <script src="index.js"></script>
 </body>
 </html>
