@@ -1,72 +1,72 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAILSCAN — Phishing Signal Console</title>
-  <link rel="stylesheet" href="index.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAILSCAN — Phishing Signal Console</title>
+<link rel="stylesheet" href="index.css">
 </head>
 <body>
-  <div class="frame">
-    <div class="titlebar">
-      <div class="dots">
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot live" id="liveDot"></div>
-      </div>
-      <div class="path">mailscan<b></b></div>
-      
-    </div>
 
-    <div class="masthead">
-      
-      <h1>Paste a message. Watch the signals fire.</h1>
-      <p class="sub">This scans the sender, subject, and body against a bank of known
-      phishing tells — lookalike domains, urgency language, credential requests,
-      suspicious links — and shows you exactly which ones tripped.</p>
-    </div>
+<div class="frame">
 
-    <div class="console">
-      <div class="intake">
-        <div class="section-label">Message intake</div>
-
-        <label class="field">
-          <span>Sender address</span>
-          <input type="text" id="senderInput" placeholder="support@paypa1-secure.com">
-        </label>
-
-        <label class="field">
-          <span>Subject line</span>
-          <input type="text" id="subjectInput" placeholder="Urgent: Verify your account now">
-        </label>
-
-        <label class="field">
-          <span>Body</span>
-          <textarea id="bodyInput" placeholder="Paste the full email body here..."></textarea>
-        </label>
-
-        <div class="presets">
-          <div class="chip" data-preset="phish">Load phishing example</div>
-          <div class="chip" data-preset="legit">Load legitimate example</div>
-          <div class="chip" data-preset="clear">Clear</div>
-        </div>
-
-        <button class="scan-btn" id="scanBtn">Scan message</button>
-      </div>
-
-      <div class="analysis">
-        <div class="section-label">Analysis</div>
-        <div id="verdictArea"></div>
-        <div id="ledgerArea"></div>
-      </div>
-    </div>
-
-    <footer>
-      heuristic engine v0.1 — rule-weighted scoring, runs entirely client-side.<br>
-      Educational triage tool, not a substitute for enterprise email security (SPF/DKIM/DMARC, sandboxed link detonation, etc).
-    </footer>
+  <div class="titlebar">
+    <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot live" id="liveDot"></div></div>
+    <div class="path">mailscan<b></b></div>
+    <div class="status" id="statusLine">idle — awaiting message</div>
   </div>
 
-  <script src="index.js"></script>
+  <div class="masthead">
+    <div class="eyebrow">Client-side heuristic scan · </div>
+    <h1>Paste a message. Watch the signals fire.</h1>
+    <p class="sub">This scans the sender, subject, and body against a bank of known
+    phishing tells — lookalike domains, urgency language, credential requests,
+    suspicious links — and shows you exactly which ones tripped.</p>
+  </div>
+
+  <div class="console">
+    <div class="intake">
+      <div class="section-label">Message intake</div>
+
+      <label class="field">
+        <span>Sender address</span>
+        <input type="text" id="senderInput" placeholder="support@paypa1-secure.com">
+      </label>
+
+      <label class="field">
+        <span>Subject line</span>
+        <input type="text" id="subjectInput" placeholder="Urgent: Verify your account now">
+      </label>
+
+      <label class="field">
+        <span>Body</span>
+        <textarea id="bodyInput" placeholder="Paste the full email body here..."></textarea>
+      </label>
+
+      <div class="presets">
+        <div class="chip" data-preset="phish">Load phishing example</div>
+        <div class="chip" data-preset="legit">Load legitimate example</div>
+        <div class="chip" data-preset="clear">Clear</div>
+      </div>
+
+      <button class="scan-btn" id="scanBtn">Scan message</button>
+    </div>
+
+    <div class="analysis">
+      <div class="section-label">Analysis</div>
+      <div id="verdictArea"></div>
+      <div id="ledgerArea"></div>
+    </div>
+  </div>
+
+  <footer>
+    heuristic engine v0.1 — rule-weighted scoring, runs entirely client-side.<br>
+    Educational triage tool, not a substitute for enterprise email security (SPF/DKIM/DMARC, sandboxed link detonation, etc).
+  </footer>
+
+</div>
+
+<script src="index.js"></script>
+
 </body>
 </html>

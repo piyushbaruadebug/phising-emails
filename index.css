@@ -1,6 +1,6 @@
-
+  
   @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
- 
+
   :root{
     --bg: #0a0d12;
     --bg-raised: #10141b;
@@ -13,11 +13,11 @@
     --cyan: #5b8def;
     --amber: #f0a83c;
     --danger: #ff6a5b;
-    --safe: #0ab878;
+    --safe: #3ecf9a;
     --mono: 'IBM Plex Mono', ui-monospace, monospace;
     --sans: 'Inter', system-ui, sans-serif;
   }
- 
+
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; }
   body{
@@ -30,7 +30,7 @@
     min-height: 100vh;
     padding: 28px 16px 60px;
   }
- 
+
   .frame{
     max-width: 1100px;
     margin: 0 auto;
@@ -40,7 +40,7 @@
     overflow: hidden;
     box-shadow: 0 40px 80px -40px rgba(0,0,0,0.6);
   }
- 
+
   /* ---- terminal-style header bar ---- */
   .titlebar{
     display:flex; align-items:center; gap:14px;
@@ -66,7 +66,7 @@
     color: var(--muted);
     display:flex; align-items:center; gap:8px;
   }
- 
+
   /* ---- header / masthead ---- */
   .masthead{
     padding: 30px 30px 20px;
@@ -93,7 +93,7 @@
     max-width: 62ch;
     line-height: 1.55;
   }
- 
+
   /* ---- main grid ---- */
   .console{
     display:grid;
@@ -103,7 +103,7 @@
   @media (max-width: 860px){
     .console{ grid-template-columns: 1fr; }
   }
- 
+
   .intake{
     padding: 26px 30px;
     border-right: 1px solid var(--hairline);
@@ -117,7 +117,7 @@
   @media (max-width: 860px){
     .intake{ border-right:none; border-bottom: 1px solid var(--hairline); }
   }
- 
+
   .section-label{
     font-family: var(--mono);
     font-size: 11px;
@@ -130,7 +130,7 @@
   .section-label::after{
     content:''; flex:1; height:1px; background: var(--hairline);
   }
- 
+
   label.field{
     display:block; margin-bottom: 16px;
   }
@@ -159,7 +159,7 @@
     border-color: var(--cyan);
   }
   textarea{ min-height: 150px; line-height: 1.5; }
- 
+
   .presets{
     display:flex; gap:8px; flex-wrap:wrap; margin: 4px 0 22px;
   }
@@ -175,7 +175,7 @@
     transition: all .15s ease;
   }
   .chip:hover{ color: var(--text); border-color: var(--muted-2); }
- 
+
   .scan-btn{
     width: 100%;
     font-family: var(--mono);
@@ -192,7 +192,7 @@
   }
   .scan-btn:hover{ background: rgba(91,141,239,0.18); }
   .scan-btn:active{ transform: translateY(1px); }
- 
+
   /* ---- verdict readout ---- */
   .verdict-wrap{
     display:flex; align-items:center; gap:20px;
@@ -221,7 +221,7 @@
   .verdict-title.safe{ color: var(--safe); }
   .verdict-title.idle{ color: var(--muted); }
   .verdict-sub{ font-size: 12.5px; color: var(--muted); margin-top: 4px; }
- 
+
   /* ---- signal ledger ---- */
   .ledger{
     flex:1;
@@ -260,12 +260,13 @@
     font-size: 11px; color: var(--muted-2); flex-shrink:0; margin-top:1px;
   }
   .rule.fired .weight{ color: var(--amber); }
- 
+
   .empty-state{
     flex:1; display:flex; align-items:center; justify-content:center;
     color: var(--muted-2); font-family: var(--mono); font-size: 12.5px; text-align:center; line-height:1.7;
   }
- 
+
+
   footer{
     padding: 16px 30px 22px;
     border-top: 1px solid var(--hairline);
