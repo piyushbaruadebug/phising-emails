@@ -164,6 +164,7 @@
     display:flex; gap:8px; flex-wrap:wrap; margin: 4px 0 22px;
   }
   .chip{
+    appearance: none;
     font-family: var(--mono);
     font-size: 11px;
     padding: 6px 11px;
@@ -175,6 +176,10 @@
     transition: all .15s ease;
   }
   .chip:hover{ color: var(--text); border-color: var(--muted-2); }
+  .chip:focus-visible, .scan-btn:focus-visible{
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
 
   .scan-btn{
     width: 100%;
@@ -220,7 +225,6 @@
   .verdict-title.phish{ color: var(--danger); }
   .verdict-title.suspicious{ color: var(--amber); }
   .verdict-title.safe{ color: var(--safe); }
-  .verdict-title.idle{ color: var(--muted); }
   .verdict-sub{ font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 
   /* ---- signal ledger ---- */
