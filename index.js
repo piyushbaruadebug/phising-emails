@@ -15,30 +15,87 @@
  
   const BRANDS = ["paypal","amazon","apple","microsoft","google","netflix","bankofamerica",
     "wellsfargo","chase","irs","usps","fedex","dhl","linkedin","facebook"];
- 
+  // Short or common-word brands require token boundaries to avoid substring false positives
+  const TOKEN_ONLY_BRANDS = new Set(["apple","chase","irs","usps","fedex","dhl"]);
+
   const FREE_DOMAINS = ["gmail.com","yahoo.com","outlook.com","hotmail.com","aol.com","icloud.com"];
-  const SUSPICIOUS_TLDS = [".biz",".info",".xyz",".top",".click",".gq",".tk"];
- 
+  const SUSPICIOUS_TLDS = [".biz",".info",".xyz",".top",".click",".gq",".tk",".ml",".cf",".ga",".icu"];
+  const URL_SHORTENERS = new Set(["bit.ly","tinyurl.com","t.co","goo.gl","ow.ly","is.gd","buff.ly","rb.gy","cutt.ly","shorturl.at"]);
+  const MULTI_PART_SLDS = new Set(["co","com","org","net","gov","ac","edu"]);
+
+  function escapeRegex(s){
+    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+  function containsPhrase(text, phrase){
+    return new RegExp(`\\b${escapeRegex(phrase)}\\b`, "i").test(text);
+  }
   function extractUrls(text){
-    const re = /https?:\/\/[^\s)>\]]+/gi;
-    return text.match(re) || [];
+    const re = /(?:https?:\/\/|www\.)[^\s)>\]]+/gi;
+    return (text.match(re) || []).map(u => u.replace(/[.,!?;:'"]+$/, ""));
+  }
+  function parseUrl(url){
+    try{
+      return new URL(/^https?:\/\//i.test(url) ? url : "http://" + url);
+    } catch(e){ return null; }
   }
   function domainOf(url){
-    try{ return new URL(url).hostname.toLowerCase(); } catch(e){ return ""; }
+    const parsed = parseUrl(url);
+    return parsed ? parsed.hostname.toLowerCase() : "";
   }
-  function isIp(domain){ return /^\d{1,3}(\.\d{1,3}){3}$/.test(domain); }
+  function isIp(domain){
+    return /^\d{1,3}(\.\d{1,3}){3}$/.test(domain) || domain.startsWith("[");
+  }
   function isSuspiciousTld(domain){ return SUSPICIOUS_TLDS.some(t => domain.endsWith(t)); }
   function senderDomain(sender){
-    const at = sender.indexOf("@");
-    return at === -1 ? "" : sender.slice(at+1).toLowerCase().trim();
+    const m = sender.match(/@([^\s>]+)/);
+    return m ? m[1].toLowerCase().trim() : "";
+  }
+  function getDomainOwnerLabel(domain){
+    const labels = domain.split(".").filter(Boolean);
+    if(labels.length < 2) return domain;
+    if(labels.length >= 3 && MULTI_PART_SLDS.has(labels[labels.length - 2])){
+      return labels[labels.length - 3];
+    }
+    return labels[labels.length - 2];
+  }
+  function normalizeLeetspeak(str){
+    const base = str.replace(/0/g, "o").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t");
+    return [base.replace(/1/g, "l"), base.replace(/1/g, "i")];
+  }
+  function matchesBrandPattern(candidate, brand){
+    if(TOKEN_ONLY_BRANDS.has(brand)){
+      return new RegExp(`(^|[^a-z0-9])${escapeRegex(brand)}($|[^a-z0-9])`).test(candidate);
+    }
+    return candidate.includes(brand);
+  }
+  function isBrandLookalikeDomain(domain){
+    if(!domain) return false;
+    if(domain.includes("xn--")) return true;
+    const owner = getDomainOwnerLabel(domain);
+    if(BRANDS.includes(owner)) return false;
+    const variants = [domain, ...normalizeLeetspeak(domain)];
+    return BRANDS.some(b => variants.some(v => matchesBrandPattern(v, b)));
   }
   function isLookalikeDomain(sender){
-    const d = senderDomain(sender);
-    if(!d) return false;
-    return BRANDS.some(b => d.includes(b) && !d.startsWith(b + "."));
+    return isBrandLookalikeDomain(senderDomain(sender));
   }
-  function countOccurrences(text, phrase){
-    return text.split(phrase).length - 1;
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+    }[c]));
+  }
+  function inspectUrl(url){
+    const parsed = parseUrl(url);
+    if(!parsed) return { domain: url, reasons: ["malformed URL"] };
+    const d = parsed.hostname.toLowerCase();
+    const reasons = [];
+    if(isIp(d)) reasons.push("IP address");
+    if(isSuspiciousTld(d)) reasons.push("odd TLD");
+    if(parsed.protocol === "http:" && d !== "localhost" && d !== "127.0.0.1") reasons.push("unencrypted http");
+    if(parsed.username || parsed.password) reasons.push("embedded credentials");
+    if(URL_SHORTENERS.has(d)) reasons.push("URL shortener");
+    if(isBrandLookalikeDomain(d)) reasons.push("lookalike domain");
+    return { domain: d || url, reasons };
   }
  
   // Each rule: id, label, weight, test(ctx) -> {fired, detail}
@@ -48,7 +105,7 @@
       label: "Urgency / pressure language",
       weight: 2.2,
       test: (ctx) => {
-        const hits = URGENCY_WORDS.filter(w => ctx.text.includes(w));
+        const hits = URGENCY_WORDS.filter(w => containsPhrase(ctx.text, w));
         return { fired: hits.length > 0, detail: hits.length ? `matched: ${hits.slice(0,3).join(", ")}${hits.length>3 ? " +"+(hits.length-3):""}` : "no urgency phrases found" };
       }
     },
@@ -66,18 +123,21 @@
       label: "Requests credentials or financial info",
       weight: 2.6,
       test: (ctx) => {
-        const hits = CREDENTIAL_WORDS.filter(w => ctx.text.includes(w));
+        const hits = CREDENTIAL_WORDS.filter(w => containsPhrase(ctx.text, w));
         return { fired: hits.length > 0, detail: hits.length ? `mentions: ${hits.slice(0,3).join(", ")}` : "no credential/financial requests" };
       }
     },
     {
       id: "suspicious_link",
-      label: "Suspicious link (IP address or odd TLD)",
+      label: "Suspicious link or lookalike URL",
       weight: 2.8,
       test: (ctx) => {
         const urls = extractUrls(ctx.rawText);
-        const bad = urls.filter(u => { const d = domainOf(u); return isIp(d) || isSuspiciousTld(d); });
-        return { fired: bad.length > 0, detail: bad.length ? `flagged: ${domainOf(bad[0])}` : (urls.length ? `${urls.length} link(s), none flagged` : "no links found") };
+        const bad = urls.map(inspectUrl).filter(r => r.reasons.length > 0);
+        const detail = bad.length
+          ? `flagged: ${bad.slice(0, 2).map(b => `${b.domain} (${b.reasons.join(", ")})`).join("; ")}${bad.length > 2 ? ` +${bad.length - 2} more` : ""}`
+          : (urls.length ? `${urls.length} link(s), none flagged` : "no links found");
+        return { fired: bad.length > 0, detail };
       }
     },
     {
@@ -95,7 +155,8 @@
       weight: 1.4,
       test: (ctx) => {
         const d = senderDomain(ctx.sender);
-        const fired = FREE_DOMAINS.includes(d) && (ctx.text.includes("account") || ctx.text.includes("official") || ctx.text.includes("department"));
+        const officialSignals = ["account", "official", "department"];
+        const fired = FREE_DOMAINS.includes(d) && officialSignals.some(w => containsPhrase(ctx.text, w));
         return { fired, detail: fired ? `sent from ${d}, a consumer email provider` : "sender provider looks consistent with content" };
       }
     },
@@ -104,7 +165,7 @@
       label: "Generic greeting (no personal name)",
       weight: 0.7,
       test: (ctx) => {
-        const fired = /dear (customer|user|member|valued|sir|madam)/.test(ctx.text);
+        const fired = /\bdear (customer|user|member|valued|sir|madam)\b/.test(ctx.text);
         return { fired, detail: fired ? "uses a generic salutation" : "no generic salutation detected" };
       }
     },
@@ -125,7 +186,7 @@
       weight: 1.6,
       test: (ctx) => {
         const words = ["you have won","gift card","lottery","refund","prize","selected to receive"];
-        const hit = words.find(w => ctx.text.includes(w));
+        const hit = words.find(w => containsPhrase(ctx.text, w));
         return { fired: !!hit, detail: hit ? `phrase: "${hit}"` : "no reward/prize language" };
       }
     }
@@ -137,20 +198,20 @@
     return 1 / (1 + Math.exp(-x));
   }
  
-  function gaugeColor(p){
-    if(p >= 0.6) return getCss('--danger');
-    if(p >= 0.35) return getCss('--amber');
-    return getCss('--safe');
+  function getVerdict(p){
+    if(p >= 0.6) return { cls: "phish", label: "LIKELY PHISHING", color: getCss("--danger") };
+    if(p >= 0.35) return { cls: "suspicious", label: "SUSPICIOUS", color: getCss("--amber") };
+    return { cls: "safe", label: "LIKELY LEGITIMATE", color: getCss("--safe") };
   }
   function getCss(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
  
-  function renderIdle(){
+  function renderIdle(statusText = "idle — awaiting message"){
     document.getElementById("verdictArea").innerHTML = "";
     document.getElementById("ledgerArea").innerHTML = `
       <div class="empty-state">
         no message scanned yet<br>— paste an email and hit "scan message" —
       </div>`;
-    document.getElementById("statusLine").textContent = "idle — awaiting message";
+    document.getElementById("statusLine").textContent = statusText;
   }
  
   function runScan(){
@@ -160,8 +221,8 @@
     const rawText = subject + " " + body;
     const text = rawText.toLowerCase();
  
-    if(!subject.trim() && !body.trim()){
-      renderIdle();
+    if(!sender.trim() && !subject.trim() && !body.trim()){
+      renderIdle("enter a sender, subject, or body to scan");
       return;
     }
  
@@ -175,14 +236,14 @@
     const score = results.reduce((s, r) => s + (r.fired ? r.weight : 0), 0);
     const proba = scoreToProbability(score);
     const pct = Math.round(proba * 100);
-    const verdict = proba >= 0.5 ? "phish" : "safe";
+    const verdict = getVerdict(proba);
  
     document.getElementById("statusLine").textContent = `scan complete — ${results.filter(r=>r.fired).length}/${results.length} signals triggered`;
  
     // circle gauge math
     const r = 38, circ = 2 * Math.PI * r;
     const offset = circ * (1 - proba);
-    const color = gaugeColor(proba);
+    const color = verdict.color;
  
     document.getElementById("verdictArea").innerHTML = `
       <div class="verdict-wrap">
@@ -198,7 +259,7 @@
         </div>
         <div class="verdict-text">
           <div class="verdict-label">Phishing probability</div>
-          <div class="verdict-title ${verdict === 'phish' ? 'phish' : 'safe'}">${verdict === 'phish' ? 'LIKELY PHISHING' : 'LIKELY LEGITIMATE'}</div>
+          <div class="verdict-title ${verdict.cls}">${verdict.label}</div>
           <div class="verdict-sub">based on ${results.filter(r=>r.fired).length} of ${results.length} known signals</div>
         </div>
       </div>
@@ -208,8 +269,8 @@
       <div class="rule" style="animation-delay:${i*40}ms" data-fired="${r.fired}">
         <div class="flag">${r.fired ? "▲" : "·"}</div>
         <div class="rule-body">
-          <div class="rule-name">${r.label}</div>
-          <div class="rule-detail">${r.detail}</div>
+          <div class="rule-name">${escapeHtml(r.label)}</div>
+          <div class="rule-detail">${escapeHtml(r.detail)}</div>
         </div>
         <div class="weight">${r.fired ? "+"+r.weight.toFixed(1) : "—"}</div>
       </div>
