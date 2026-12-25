@@ -253,7 +253,7 @@
             <circle class="gauge-fill" cx="46" cy="46" r="${r}"
               stroke="${color}"
               stroke-dasharray="${circ}"
-              stroke-dashoffset="${offset}"></circle>
+              stroke-dashoffset="${circ}"></circle>
           </svg>
           <div class="gauge-num">${pct}%</div>
         </div>
@@ -265,8 +265,8 @@
       </div>
     `;
  
-    const ledgerHtml = results.map((r, i) => `
-      <div class="rule" style="animation-delay:${i*40}ms" data-fired="${r.fired}">
+    const ledgerHtml = results.map(r => `
+      <div class="rule" data-fired="${r.fired}">
         <div class="flag">${r.fired ? "▲" : "·"}</div>
         <div class="rule-body">
           <div class="rule-name">${escapeHtml(r.label)}</div>
@@ -278,8 +278,13 @@
  
     document.getElementById("ledgerArea").innerHTML = `<div class="ledger">${ledgerHtml}</div>`;
  
-    // stagger the "fired" class in for a lighting-up effect
+    // trigger gauge fill transition and stagger fired rule highlights
     requestAnimationFrame(() => {
+      const fill = document.querySelector(".gauge-fill");
+      if(fill){
+        fill.getBoundingClientRect();
+        fill.style.strokeDashoffset = offset;
+      }
       document.querySelectorAll(".rule").forEach((el, i) => {
         if(el.dataset.fired === "true"){
           setTimeout(() => el.classList.add("fired"), i * 70);
@@ -312,7 +317,10 @@
     });
   });
  
-  document.getElementById("scanBtn").addEventListener("click", runScan);
+  document.getElementById("scanForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runScan();
+  });
  
   renderIdle();
 })();

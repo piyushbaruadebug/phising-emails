@@ -12,12 +12,12 @@
 
   <div class="titlebar">
     <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot live" id="liveDot"></div></div>
-    <div class="path">mailscan<b></b></div>
-    <div class="status" id="statusLine">idle — awaiting message</div>
+    <div class="path">mailscan</div>
+    <div class="status" id="statusLine" aria-live="polite">idle — awaiting message</div>
   </div>
 
   <div class="masthead">
-    <div class="eyebrow">Client-side heuristic scan · </div>
+    <div class="eyebrow">Client-side heuristic scan</div>
     <h1>Paste a message. Watch the signals fire.</h1>
     <p class="sub">This scans the sender, subject, and body against a bank of known
     phishing tells — lookalike domains, urgency language, credential requests,
@@ -25,7 +25,7 @@
   </div>
 
   <div class="console">
-    <div class="intake">
+    <form class="intake" id="scanForm" novalidate>
       <div class="section-label">Message intake</div>
 
       <label class="field">
@@ -44,17 +44,17 @@
       </label>
 
       <div class="presets">
-        <div class="chip" data-preset="phish">Load phishing example</div>
-        <div class="chip" data-preset="legit">Load legitimate example</div>
-        <div class="chip" data-preset="clear">Clear</div>
+        <button type="button" class="chip" data-preset="phish">Load phishing example</button>
+        <button type="button" class="chip" data-preset="legit">Load legitimate example</button>
+        <button type="button" class="chip" data-preset="clear">Clear</button>
       </div>
 
-      <button class="scan-btn" id="scanBtn">Scan message</button>
-    </div>
+      <button type="submit" class="scan-btn" id="scanBtn">Scan message</button>
+    </form>
 
     <div class="analysis">
       <div class="section-label">Analysis</div>
-      <div id="verdictArea"></div>
+      <div id="verdictArea" aria-live="polite"></div>
       <div id="ledgerArea"></div>
     </div>
   </div>
